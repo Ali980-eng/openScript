@@ -3,11 +3,11 @@ set -euo pipefail
 
 # Simple bash equivalents for counting utilities from count.psm1
 # Usage examples:
-#   ./count.sh count-lines path1 [path2 ...]
-#   ./count.sh measure path
-#   ./count.sh files-by-ext path
-#   ./count.sh filesize path
-#   ./count.sh smart-count path
+#   ./count.bash count-lines path1 [path2 ...]
+#   ./count.bash measure path
+#   ./count.bash files-by-ext path
+#   ./count.bash filesize path
+#   ./count.bash smart-count path
 
 resolve_path() {
   local p="$1"

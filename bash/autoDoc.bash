@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Simple bash equivalent of Invoke-AutoDoc (PowerShell)
-# Usage: ./autoDoc.sh --path <path> [--format txt|md|doxygen|all] [--outdir <dir>] [--recurse] [--force]
+# Usage: ./autoDoc.bash --path <path> [--format txt|md|doxygen|all] [--outdir <dir>] [--recurse] [--force]
 
 OLLAMA_MODEL="llama3.2:1b"
 

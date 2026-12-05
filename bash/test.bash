@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Simple bash equivalent of New-Test (PowerShell)
-# Usage: ./test.sh --docs docs.txt --lib lib.c --language C --framework GTest [--out outfile] [--ai http://localhost:11434/api/generate] [--model llama2]
+# Usage: ./test.bash --docs docs.txt --lib lib.c --language C --framework GTest [--out outfile] [--ai http://localhost:11434/api/generate] [--model llama2]
 
 AI_ENDPOINT="http://localhost:11434/api/generate"
 MODEL="llama2"
