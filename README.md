@@ -1,6 +1,10 @@
 # openScript
 
+<<<<<<< HEAD
 ![logo](documentation/logo.jpg)
+=======
+![logo](Documentation/logo.jpg)
+>>>>>>> d36ba138d9e18049aec6ba39f02b8db8a2ebb9fc
 
 **openScript** is a collection of modules and libraries for both **PowerShell** and **Bash**, designed to simplify and automate common development tasks.
 
