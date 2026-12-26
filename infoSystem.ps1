@@ -1,67 +1,102 @@
 <#
 .SYNOPSIS
-    infoSystemCore - Retrieve version, license, help, or library documentation.
+    infoSystem - Retrieve project version, license, brief, help, or library documentation.
 
 .DESCRIPTION
     This script accepts a command and an optional path.
-    --version         : Display the script version.
-    --license         : Display the content of the license file.
+    --version         : Display the project name and version.
+    --license         : Display the content of the project license file.
+    --brief           : Display the short project brief.
     --help            : Display general usage help.
-    --help <path>     : Display documentation for a specific library.
+    --help <path>     : Display documentation for a specific library or source file.
 
 .PARAMETER Command
-    The command: --version, --license, or --help
+    The command: --version, --license, --brief, or --help
 
 .PARAMETER Path
-    Optional library path for --help command
+    Optional file path for --help command
 
 .EXAMPLE
     .\infoSystem.ps1 --version
     .\infoSystem.ps1 --license
+    .\infoSystem.ps1 --brief
     .\infoSystem.ps1 --help
-    .\infoSystem.ps1 --help power/count.psm1
-    .\infoSystem.ps1 --help bash/autoDoc.bash
+    .\infoSystem.ps1 --help src/main.c
+    .\infoSystem.ps1 --help lib/example.psm1
 #>
 
 param(
     [Parameter(Mandatory = $true, Position = 0)]
     [ValidateSet('--version', '--license', '--brief', '--help')]
     [string]$Command,
-    
+
     [Parameter(Position = 1)]
     [string]$Path = $null
 )
 
 # ===================== Global Settings =====================
-$script:Version = "beta 0.0.6"
-$script:LicenseFile = Join-Path -Path $PSScriptRoot -ChildPath "LICENSE"
-$script:DocRoot = "documentation/text"
-$script:briefFile = "documentation/brief.txt"
+# Leave ProjectName empty to automatically use the project root folder name.
+$script:ProjectName = "openScript"
+$script:Version     = "beta 0.0.7"
+
+if ([string]::IsNullOrWhiteSpace($script:ProjectName)) {
+    $script:ProjectName = Split-Path -Path $PSScriptRoot -Leaf
+}
+
+# Allow overriding version via VERSION or documentation/version.txt if present
+foreach ($verCandidate in @(
+    (Join-Path -Path $PSScriptRoot -ChildPath "VERSION"),
+    (Join-Path -Path $PSScriptRoot -ChildPath (Join-Path -Path "documentation" -ChildPath "version.txt"))
+)) {
+    if (Test-Path -LiteralPath $verCandidate -PathType Leaf) {
+        $verContent = (Get-Content -LiteralPath $verCandidate -Raw -Encoding UTF8).Trim()
+        if (-not [string]::IsNullOrWhiteSpace($verContent)) {
+            $script:Version = $verContent
+            break
+        }
+    }
+}
+
+$script:DocRoot   = Join-Path -Path $PSScriptRoot -ChildPath (Join-Path -Path "documentation" -ChildPath "text")
+$script:BriefFile = Join-Path -Path $PSScriptRoot -ChildPath (Join-Path -Path "documentation" -ChildPath "brief.txt")
+
+$script:LicenseFile = $null
+foreach ($licCandidate in @(
+    (Join-Path -Path $PSScriptRoot -ChildPath "LICENSE"),
+    (Join-Path -Path $PSScriptRoot -ChildPath "LICENSE.md"),
+    (Join-Path -Path $PSScriptRoot -ChildPath "LICENSE.txt"),
+    (Join-Path -Path $PSScriptRoot -ChildPath (Join-Path -Path "documentation" -ChildPath "lic.txt"))
+)) {
+    if (Test-Path -LiteralPath $licCandidate -PathType Leaf) {
+        $script:LicenseFile = $licCandidate
+        break
+    }
+}
 
 # ===================== Helper Functions =====================
 
 function Show-Version {
-    Write-Host "openScript version $script:Version" -ForegroundColor Green
+    Write-Host "$script:ProjectName version $script:Version" -ForegroundColor Green
 }
 
 function Show-License {
-    if (Test-Path $script:LicenseFile) {
+    if ($script:LicenseFile -and (Test-Path -LiteralPath $script:LicenseFile -PathType Leaf)) {
         Write-Host "`n=== LICENSE ===`n" -ForegroundColor Yellow
-        Get-Content $script:LicenseFile | ForEach-Object { Write-Host $_ }
+        Get-Content -LiteralPath $script:LicenseFile -Encoding UTF8 | ForEach-Object { Write-Host $_ }
     }
     else {
-        Write-Error "License file not found: $script:LicenseFile"
-        Write-Host "Please create a lic.txt file in the 'documentation' folder." -ForegroundColor Red
+        Write-Error "License file not found in '$PSScriptRoot'."
+        Write-Host "Please create a LICENSE file in the project root directory." -ForegroundColor Red
     }
 }
 
 function Show-Brief {
-    if (Test-Path $script:briefFile) {
+    if (Test-Path -LiteralPath $script:BriefFile -PathType Leaf) {
         Write-Host "`n=============== BRIEF ===============`n" -ForegroundColor Yellow
-        Get-Content $script:briefFile | ForEach-Object { Write-Host $_ }
+        Get-Content -LiteralPath $script:BriefFile -Encoding UTF8 | ForEach-Object { Write-Host $_ }
     }
     else {
-        Write-Error "Brief file not found: $script:briefFile"
+        Write-Error "Brief file not found: $script:BriefFile"
         Write-Host "Please create a brief.txt file in the 'documentation' folder." -ForegroundColor Red
     }
 }
@@ -69,60 +104,67 @@ function Show-Brief {
 function Show-Help {
     $helpText = @"
 ===========================================
-        infoSystemCore - Information System
+        $script:ProjectName - Information System
 ===========================================
 
 Usage:
     .\infoSystem.ps1 --version
     .\infoSystem.ps1 --license
+    .\infoSystem.ps1 --brief
     .\infoSystem.ps1 --help
     .\infoSystem.ps1 --help <path>
 
 Options:
-    --version               : Show script version.
-    --license               : Show license content (from documentation/lic.txt).
+    --version               : Show project version.
+    --license               : Show license content (from LICENSE).
+    --brief                 : Show project brief (from documentation/brief.txt).
     --help                  : Show this help message.
-    --help <path>           : Show documentation for a specific library.
-                              <path> is the library file path (e.g., lite/micros.h).
+    --help <path>           : Show documentation for a specific file.
+                              <path> is the file path relative to the project root
+                              (e.g., src/main.c or lib/example.psm1).
                               The script looks for documentation at:
                               documentation/text/<path_without_extension>.txt
 
 Examples:
-    .\infoSystem.ps1 --help openScript/count.psm1
-    .\infoSystem.ps1 --help staticCheck.bash
+    .\infoSystem.ps1 --help src/main.c
+    .\infoSystem.ps1 --help lib/example.psm1
 
 Note:
     - The documentation root folder is 'documentation/text' relative to the script location.
     - Path separators can be '/' or '\' and are handled correctly.
-    - Any file extension is removed and replaced with .txt.
+    - Any file extension is replaced with .txt when locating documentation.
 "@
     Write-Host $helpText -ForegroundColor White
 }
 
-function Show-documentation {
+function Show-Documentation {
     param([string]$LibraryPath)
 
-    # Normalize path separators to Windows backslash
-    $normalizedPath = $LibraryPath -replace '/', '\'
-    
-    # Remove extension (everything after the last dot)
-    $withoutExt = $normalizedPath -replace '\.[^.]*$', ''
-    
+    $trimmedPath = $LibraryPath.Trim() -replace '^[./\\]+', ''
+    if ([string]::IsNullOrWhiteSpace($trimmedPath)) {
+        Write-Error "Please provide a valid file path for --help."
+        exit 1
+    }
+
+    # Normalize path separators to the current OS separator
+    $normalizedPath = $trimmedPath -replace '[/\\]', [System.IO.Path]::DirectorySeparatorChar
+
+    # Replace extension (or append .txt if no extension)
+    $docRelativeTxt = [System.IO.Path]::ChangeExtension($normalizedPath, '.txt')
+
     # Build the documentation file path inside documentation/text
-    $docFileRelative = Join-Path -Path $script:DocRoot -ChildPath "$withoutExt.txt"
-    
-    # Get absolute path (based on script location)
-    $docFullPath = Join-Path -Path $PSScriptRoot -ChildPath $docFileRelative
+    $docRelativeDisplay = Join-Path -Path (Join-Path -Path "documentation" -ChildPath "text") -ChildPath $docRelativeTxt
+    $docFullPath = Join-Path -Path $script:DocRoot -ChildPath $docRelativeTxt
 
     Write-Host "Looking for documentation of: $LibraryPath" -ForegroundColor Cyan
-    Write-Host "Expected documentation file: $docFileRelative" -ForegroundColor DarkGray
+    Write-Host "Expected documentation file: $docRelativeDisplay" -ForegroundColor DarkGray
 
-    if (Test-Path $docFullPath) {
-        Write-Host "`n=== documentation for: $LibraryPath ===`n" -ForegroundColor Yellow
-        Get-Content $docFullPath | ForEach-Object { Write-Host $_ }
+    if (Test-Path -LiteralPath $docFullPath -PathType Leaf) {
+        Write-Host "`n=== Documentation for: $LibraryPath ===`n" -ForegroundColor Yellow
+        Get-Content -LiteralPath $docFullPath -Encoding UTF8 | ForEach-Object { Write-Host $_ }
     }
     else {
-        Write-Error "documentation file not found: $docFileRelative"
+        Write-Error "Documentation file not found: $docRelativeDisplay"
         Write-Host "Please ensure the file exists at: $docFullPath" -ForegroundColor Red
         exit 1
     }
@@ -130,20 +172,16 @@ function Show-documentation {
 
 # ===================== Main Logic =====================
 
-if ($Command -eq "--version") {
-    Show-Version
-}
-elseif ($Command -eq "--license") {
-    Show-License
-}
-elseif ($Command -eq "--brief") {
-    Show-Brief
-}
-elseif ($Command -eq "--help") {
-    if ($Path) {
-        Show-documentation -LibraryPath $Path
-    }
-    else {
-        Show-Help
+switch ($Command) {
+    '--version' { Show-Version }
+    '--license' { Show-License }
+    '--brief'   { Show-Brief }
+    '--help' {
+        if ($Path) {
+            Show-Documentation -LibraryPath $Path
+        }
+        else {
+            Show-Help
+        }
     }
 }

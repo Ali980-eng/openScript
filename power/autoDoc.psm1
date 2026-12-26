@@ -9,7 +9,7 @@
 # ============================================================
 
 # ===================== GLOBAL CONFIGURATION =====================
-$script:OllamaModel  = "phi3:mini"   # Default model, can be changed with Set-OllamaModel
+$script:OllamaModel  = "gemma4:e2b"   # Default model, can be changed with Set-OllamaModel
 $script:MaxCodeChars = 4000          # Above this size a warning is shown (small models may truncate the input)
 $script:Utf8NoBom    = New-Object System.Text.UTF8Encoding $false
 $script:Fence        = '```'         # Built from a single-quoted string: backticks are NOT escape chars here
