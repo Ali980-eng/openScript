@@ -37,7 +37,7 @@ param(
 # ===================== Global Settings =====================
 # Leave ProjectName empty to automatically use the project root folder name.
 $script:ProjectName = "openScript"
-$script:Version     = "beta 0.0.7"
+$script:Version     = "beta 0.0.8"
 
 if ([string]::IsNullOrWhiteSpace($script:ProjectName)) {
     $script:ProjectName = Split-Path -Path $PSScriptRoot -Leaf

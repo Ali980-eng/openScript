@@ -1,68 +1,33 @@
-# PowerDoc.psm1
+# AutoDoc PowerShell module
 
-## Library Overview
+The `autoDoc.psm1` module generates documentation for source files with a
+locally installed Ollama model. The executable `script/autoDoc.ps1` entry point
+calls the module in `models/`.
 
-PowerDoc is a PowerShell module designed to generate documentation for code files using Ollama.
-It supports various output formats, including TXT, MD, Doxygen, and All.
+## Requirements
 
-### Key Features and Capabilities
+- PowerShell.
+- Ollama installed and available on `PATH`.
+- The selected Ollama model available locally, or access to pull it.
 
-* Supports TXT, MD, Doxygen, and All formats for output
-* Uses Ollama for documentation generation
-* Allows for recursive processing of folders
-* Includes support for different file extensions (e.g., @('.cpp','.h','.ps1'))
-* Provides clear and professional language for documentation
-* Offers practical usage examples and edge cases
-* Enables the creation of Markdown, Plain Text, and Doxygen-style documentation
-
-### Use Cases
-
-* Use PowerDoc to generate documentation for complex software projects or large codebases
-* Create custom documentation for specific domains or industries
-* Enhance existing documentation with additional details and explanations
-* Leverage the flexibility of Ollama to tailor your documentation style and requirements
-* Export generated documentation in various formats for sharing or publishing
-
-## Objects & Data Structures
-
-### ObjectName
-
-Brief description of the object:
-
-#### Members
-
-| Member | Type | Description |
-|--------|------|-------------|
-| member_name | data_type | What this member does |
-
-## Functions
-
-### function_name(parameters)
-
-**Description:** Clear explanation of what the function does.
-
-**Parameters:**
-
-* `param1 (type)`: Description
-* `param2 (type)`: Description
-
-**Returns:** Description of return value and type
-
-**Example:**
+## Run from the command line
 
 ```powershell
-# Invoke-AutoDoc -Path ".\main.cpp" -OutputFormat "doxygen"
+.\script\autoDoc.ps1
+.\script\autoDoc.ps1 Set-OllamaModel '{"Name":"phi3:mini"}'
+.\script\autoDoc.ps1 Invoke-AutoDoc '{"Path":".\src","OutputFormat":"All","Recurse":true}'
 ```
 
-Usage example:
+With no function name, the script prints the available exported functions.
+Arguments are passed as a JSON object with the function's named parameters.
+`Invoke-AutoDoc` accepts a file or directory. Supported output formats are
+`txt`, `md`, `doxygen`, and `All`. For a directory, `-Recurse` includes
+subdirectories and `-Extensions` can limit the file types. Generated files are
+written to `.\Documentation` by default; `-OutputDir` changes the destination
+and `-Force` permits replacing existing output.
 
-* Import the PowerDoc module
-* Set the Ollama model to use for documentation generation
-* Generate documentation for a specific file or folder
+For one file:
 
-Make sure to:
-
-* Use clear, professional language
-* Include all objects and functions found in the code
-* Provide practical usage examples
-* Document edge cases and important notes
+```powershell
+.\script\autoDoc.ps1 Invoke-AutoDoc '{"Path":".\src\main.cpp","OutputFormat":"md","OutputDir":".\Documentation"}'
+```

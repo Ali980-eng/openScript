@@ -20,7 +20,7 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-POWER_DIR = PROJECT_ROOT / "power"
+MODEL_DIR = PROJECT_ROOT / "models"
 
 _POWERSHELL_PURPOSES = {
     "autodoc": (
@@ -145,16 +145,16 @@ def _is_within(path: Path, directory: Path) -> bool:
 
 
 def _module_files() -> dict[str, Path]:
-    if not POWER_DIR.is_dir():
+    if not MODEL_DIR.is_dir():
         return {}
     project_root = PROJECT_ROOT.resolve()
-    power_root = POWER_DIR.resolve()
-    if not _is_within(power_root, project_root):
+    model_root = MODEL_DIR.resolve()
+    if not _is_within(model_root, project_root):
         return {}
     modules: dict[str, Path] = {}
-    for path in POWER_DIR.glob("*.psm1"):
+    for path in MODEL_DIR.glob("*.psm1"):
         resolved = path.resolve()
-        if resolved.is_file() and _is_within(resolved, power_root):
+        if resolved.is_file() and _is_within(resolved, model_root):
             modules[path.stem.lower()] = resolved
     return modules
 
@@ -173,9 +173,8 @@ def _script_files() -> dict[str, Path]:
 
 def _bash_files() -> dict[str, Path]:
     scripts: dict[str, Path] = {}
-    bash_dir = PROJECT_ROOT / "bash"
-    if bash_dir.is_dir():
-        for path in (*bash_dir.glob("*.bash"), *bash_dir.glob("*.sh")):
+    if MODEL_DIR.is_dir():
+        for path in MODEL_DIR.glob("*.bash"):
             scripts[path.relative_to(PROJECT_ROOT).as_posix().lower()] = path
     for path in PROJECT_ROOT.glob("*.sh"):
         scripts[path.relative_to(PROJECT_ROOT).as_posix().lower()] = path
@@ -292,7 +291,7 @@ def get_function_call_tools() -> list[dict[str, Any]]:
                 "name": "invoke_open_script_module",
                 "description": (
                     "Invoke an exported function from an allowlisted PowerShell "
-                    "module under this project's power directory. Pass the "
+                    "module under this project's models directory. Pass the "
                     "function's named parameters as a JSON object."
                 ),
                 "parameters": {
@@ -356,11 +355,11 @@ $ProgressPreference = 'SilentlyContinue'
 $response = $null
 try {
     $request = ConvertFrom-Json -InputObject $env:OPEN_SCRIPT_REQUEST -AsHashtable -ErrorAction Stop
-    $modulePath = Join-Path -Path (Join-Path $env:OPEN_SCRIPT_ROOT 'power') -ChildPath ($request.module + ".psm1")
-    $expectedRoot = [System.IO.Path]::GetFullPath((Join-Path $env:OPEN_SCRIPT_ROOT 'power'))
+    $modulePath = Join-Path -Path (Join-Path $env:OPEN_SCRIPT_ROOT 'models') -ChildPath ($request.module + ".psm1")
+    $expectedRoot = [System.IO.Path]::GetFullPath((Join-Path $env:OPEN_SCRIPT_ROOT 'models'))
     $resolvedModule = (Resolve-Path -LiteralPath $modulePath -ErrorAction Stop).Path
     if (-not $resolvedModule.StartsWith($expectedRoot + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
-        throw 'Module path is outside the project PowerShell directory.'
+        throw 'Module path is outside the project models directory.'
     }
 
     $importedModules = @(Import-Module -Name $resolvedModule -PassThru -Force -ErrorAction Stop)

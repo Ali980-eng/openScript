@@ -1,44 +1,73 @@
 # openScript
 
-<<<<<<< HEAD
 ![logo](documentation/logo.jpg)
-=======
-![logo](Documentation/logo.jpg)
->>>>>>> d36ba138d9e18049aec6ba39f02b8db8a2ebb9fc
 
-**openScript** is a collection of modules and libraries for both **PowerShell** and **Bash**, designed to simplify and automate common development tasks.
-
-The toolkit provides practical utilities for:
-
-* Measuring project size and statistics.
-* Automating build processes.
-* Interacting with local AI models through **Ollama**.
-* Assisting with documentation generation.
-* Running tests and development workflows.
-* Reducing repetitive tasks with lightweight scripts and modules.
-
-## Philosophy
-
-The primary goal of **openScript** is not to replace existing tools, but to provide a simple and practical layer that accelerates everyday workflows without unnecessary complexity.
-
-The project focuses on:
-
-* Simplicity.
-* Practicality.
-* Cross-shell support.
-* Lightweight integration.
-* Developer productivity.
+**openScript** is a collection of PowerShell modules and Bash scripts that
+simplify common development tasks.
 
 ## Features
 
-* PowerShell modules.
-* Bash modules and scripts.
-* Project analysis utilities.
-* Build automation helpers.
-* Local AI integration using Ollama.
-* Documentation assistance.
-* Testing and workflow automation.
+- Project size and source-code statistics.
+- Build and test workflow helpers.
+- Static analysis utilities.
+- Local AI integration through Ollama for documentation and test generation.
+- Cross-shell tools for PowerShell and Bash.
 
-## Vision
+## Repository layout
 
-openScript aims to provide developers with a set of reusable tools that make common tasks faster and easier while maintaining a straightforward and flexible workflow.
+- `models/` contains the primary PowerShell modules (`*.psm1`) and Bash tools
+  (`*.bash`).
+- `script/` contains runnable entry points with script extensions. PowerShell
+  entry points (`*.ps1`) call the matching module in `models/`, while Bash
+  tools (`*.sh`) run directly. Update the implementation in `models/` first
+  when changing PowerShell behavior.
+- `agentAssistant.py` discovers PowerShell modules and Bash tools in `models/`.
+  It continues to discover top-level PowerShell scripts and Bash `.sh` scripts
+  from the project root.
+- `examples/` contains runnable usage samples; `tests/` contains Python
+  standard-library tests for the agent tool catalog.
+- `documentation/` contains usage documentation and other project resources.
+
+## Using the tools
+
+Run a PowerShell entry point by naming the exported function and its named
+arguments as a JSON object:
+
+```powershell
+.\script\autoDoc.ps1 Invoke-AutoDoc '{"Path":".\src","OutputFormat":"All","Recurse":true}'
+```
+
+For the PowerShell build and GUI entry points:
+
+```powershell
+.\script\build.ps1 -ProjectName sample -Language C -Compiler gcc -SourcePath .\src
+pwsh -STA -File .\script\GUI.ps1 -ShowForm -Title "Sample"
+```
+
+For module-backed PowerShell entries, omitting the function name lists the
+available functions. GUI forms require Windows PowerShell with Windows Forms
+support and an STA thread.
+
+Run a Bash tool from `script/`:
+
+```bash
+bash ./script/autoDoc.sh --path ./src --format all --recurse
+```
+
+List tools exposed by the agent adapter:
+
+```bash
+python agentAssistant.py info
+```
+
+Run the local tests with Python:
+
+```bash
+python -m unittest discover -s tests
+```
+
+## Project philosophy
+
+openScript complements existing tools with simple, reusable helpers. It
+prioritizes practical workflows, lightweight integration, and developer
+productivity without unnecessary complexity.

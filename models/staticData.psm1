@@ -17,7 +17,7 @@
     *equ forms save it. String values do not support operations.
 
 .EXAMPLE
-    Import-Module .\staticData.psm1
+    Import-Module .\models\staticData.psm1
     Invoke-StaticData -init enabled -type b -value true
     Invoke-StaticData -get enabled
     Invoke-StaticData -set enabled -value true

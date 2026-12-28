@@ -21,7 +21,7 @@
     Literal, case-sensitive text to find and replace.
 
 .EXAMPLE
-    Import-Module .\replace.psm1
+    Import-Module .\models\replace.psm1
     Invoke-ReplaceText -Path .\names.txt -Put "ken roth" -Out "ali lafi"
 
     Replaces every occurrence of "ali lafi" in names.txt with "ken roth".

@@ -3,7 +3,7 @@
 # Description: Scaffold a standard project directory structure
 #              with starter files (LICENSE, README.md, infoSystem.ps1, git_update.sh).
 # Usage:
-#   Import-Module .\power\project.psm1
+#   Import-Module .\models\project.psm1
 #   New-Project
 #   New-Project -Name "myApp"
 #   new-project -Name "myApp" -Path "C:\Projects" -Description "My awesome app"

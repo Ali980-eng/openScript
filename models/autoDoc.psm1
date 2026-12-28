@@ -2,7 +2,7 @@
 # MODULE: autoDoc.psm1
 # Description: Generate documentation (TXT, MD, Doxygen) for code files using Ollama.
 # Usage:
-#   Import-Module .\autoDoc.psm1
+#   Import-Module .\models\autoDoc.psm1
 #   Set-OllamaModel -Name "phi3:mini"
 #   Invoke-AutoDoc -Path ".\src" -OutputFormat "All" -Recurse
 #   Invoke-AutoDoc -Path ".\src\main.cpp" -OutputFormat "md"

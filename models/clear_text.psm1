@@ -3,7 +3,7 @@
     Cleans ANSI escape sequences and terminal artifacts from text or markdown files.
     For every artifact found, the single word that comes immediately before it is removed too.
 .EXAMPLE
-    Import-Module .\clear_text.psm1
+    Import-Module .\models\clear_text.psm1
     Invoke-ClearText -isDirectory $false -FilePath ".\Documentation\main.md"
 .EXAMPLE
     Invoke-ClearText -isDirectory $true -FilePath ".\Documentation"
